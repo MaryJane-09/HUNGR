@@ -12,6 +12,25 @@
 - **AI:** optional OpenAI-compatible chat completions API
 - **Tests:** pytest, including PostgreSQL integration checks in GitHub Actions
 
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[HTML / CSS / JavaScript] -->|JSON requests| API[FastAPI]
+    API --> DB[(PostgreSQL)]
+    API --> Planner[Planner and validation]
+    Planner -->|Optional suggestions| AI[AI API integration]
+    Planner -->|Validated result| API
+```
+
+The frontend is served by FastAPI. The backend owns database access and validates planner results against the catalogue rather than trusting generated suggestions. The optional AI integration is separate from the application's deterministic validation logic.
+
+## Engineering checks
+
+The repository includes planner unit tests and API integration tests under [tests/](tests/). The [GitHub Actions workflow](.github/workflows/tests.yml) uses Python 3.12, a temporary PostgreSQL 16 service, and an empty AI API key to exercise the application without a live AI provider.
+
+[View CI workflow runs](https://github.com/MaryJane-09/HUNGR/actions).
+
 ## Run locally on Linux
 
 In a terminal at the **repository root**:
